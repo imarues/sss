@@ -1,14 +1,6 @@
 name: Classify IPA-AR with Apple on public repository
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - scripts/build_explore_index.py
-      - .github/workflows/refresh-explore.yml
-  schedule:
-    - cron: "17 */4 * * *"
   workflow_dispatch:
     inputs:
       batch_size:
