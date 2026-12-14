@@ -1,10 +1,7 @@
 name: Clean Actions artifacts
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/cleanup-actions-storage.yml'
   workflow_dispatch:
+
 permissions:
   actions: write
 jobs:
