@@ -1,0 +1,30 @@
+name: Clean Actions artifacts
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cleanup-actions-storage.yml'
+  workflow_dispatch:
+permissions:
+  actions: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Delete existing workflow artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$REPO" = "imarues/sss"
+          gh api --paginate "repos/$REPO/actions/artifacts?per_page=100" --jq '.artifacts[].id' > "$RUNNER_TEMP/artifacts.txt"
+          count=0
+          while IFS= read -r id; do
+            gh api --method DELETE "repos/$REPO/actions/artifacts/$id" --silent
+            count=$((count+1))
+          done < "$RUNNER_TEMP/artifacts.txt"
+          echo "Deleted $count artifacts."
+          gh api "repos/$REPO/actions/artifacts?per_page=1" --jq '.total_count'
